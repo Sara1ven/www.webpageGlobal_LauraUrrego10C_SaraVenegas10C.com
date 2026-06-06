@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProbLab — Continuous Probability Modeling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet" />
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-bg"></div>
+    <div class="header-content">
+      <div class="logo-block">
+        <span class="logo-symbol">∫</span>
+        <div>
+          <h1 class="site-title">ProbLab</h1>
+          <p class="site-subtitle">Continuous Probability Modeling Studio</p>
+        </div>
+      </div>
+      <nav class="tab-container">
+        <button class="tab-btn active" data-tab="c8-panel">C8: Simulation</button>
+        <button class="tab-btn" data-tab="c9-panel">C9: Data Fitting</button>
+        <button class="tab-btn" data-tab="ai-panel">AI Verification</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section id="c8-panel" class="tab-panel">
+      <div class="grid-2col">
+        <div class="card control-panel">
+          <h2>Distribution Parameters</h2>
+          <div class="select-wrapper">
+            <select id="c8DistSelect">
+              <option value="uniform">Uniform Distribution</option>
+              <option value="triangular">Triangular Distribution</option>
+              <option value="linear">Linear Distribution</option>
+              <option value="piecewise">Piecewise Uniform</option>
+              <option value="normal">Normal (Gaussian)</option>
+            </select>
+          </div>
+          
+          <div id="c8Inputs" class="inputs-stack">
+            <div id="param-uniform" class="param-group">
+              <div class="param-row"><label class="param-row label">Lower bound (a)</label><input type="number" id="u_a" class="num-input" value="0" step="any" /></div>
+              <div class="param-row"><label class="param-row label">Upper bound (b)</label><input type="number" id="u_b" class="num-input" value="4" step="any" /></div>
+            </div>
+            <div id="param-triangular" class="param-group hidden">
+              <div class="param-row"><label class="param-row label">Min (a)</label><input type="number" id="t_a" class="num-input" value="0" step="any" /></div>
+              <div class="param-row"><label class="param-row label">Max (b)</label><input type="number" id="t_b" class="num-input" value="10" step="any" /></div>
+              <div class="param-row"><label class="param-row label">Mode (c)</label><input type="number" id="t_c" class="num-input" value="5" step="any" /></div>
+            </div>
+            <div id="param-linear" class="param-group hidden">
+              <div class="param-row"><label class="param-row label">Start (a)</label><input type="number" id="l_a" class="num-input" value="0" step="any" /></div>
+              <div class="param-row"><label class="param-row label">End (b)</label><input type="number" id="l_b" class="num-input" value="5" step="any" /></div>
+              <div class="param-row">
+                <label class="param-row label">Type</label>
+                <select id="l_type">
+                  <option value="increasing">Increasing</option>
+                  <option value="decreasing">Decreasing</option>
+                </select>
+              </div>
+            </div>
+            <div id="param-piecewise" class="param-group hidden">
+              <div class="param-row"><label class="param-row label">Interval x0</label><input type="number" id="p_a" class="num-input" value="0" /></div>
+              <div class="param-row"><label class="param-row label">Interval x1</label><input type="number" id="p_b" class="num-input" value="2" /></div>
+              <div class="param-row"><label class="param-row label">Interval x2</label><input type="number" id="p_c" class="num-input" value="5" /></div>
+              <div class="param-row"><label class="param-row label">Interval x3</label><input type="number" id="p_d" class="num-input" value="8" /></div>
+              <div class="param-row"><label class="param-row label">Weight h1</label><input type="number" id="p_h1" class="num-input" value="1" step="any" /></div>
+              <div class="param-row"><label class="param-row label">Weight h2</label><input type="number" id="p_h2" class="num-input" value="2" step="any" /></div>
+              <div class="param-row"><label class="param-row label">Weight h3</label><input type="number" id="p_h3" class="num-input" value="0.5" step="any" /></div>
+            </div>
+            <div id="param-normal" class="param-group hidden">
+              <div class="param-row"><label class="param-row label">Mean (μ)</label><input type="number" id="n_mu" class="num-input" value="50" step="any" /></div>
+              <div class="param-row"><label class="param-row label">Std Dev (σ)</label><input type="number" id="n_sigma" class="num-input" value="10" step="any" /></div>
+            </div>
+          </div>
+
+          <h2 style="margin-top:24px;">Probability Bounds</h2>
+          <div class="prob-mode-toggle">
+            <button class="prob-btn active" data-c8prob="lt">X ≤ x₁</button>
+            <button class="prob-btn" data-c8prob="gt">X > x₁</button>
+            <button class="prob-btn" data-c8prob="bt">x₁ ≤ X ≤ x₂</button>
+          </div>
+          <div class="inputs-stack">
+            <div id="row-x1" class="param-row"><label class="param-row label">x₁ value</label><input type="number" id="c8_x1" class="num-input" value="1" step="any" /></div>
+            <div id="row-x2" class="param-row hidden"><label class="param-row label">x₂ value</label><input type="number" id="c8_x2" class="num-input" value="3" step="any" /></div>
+          </div>
+        </div>
+
+        <div class="card display-panel">
+          <div class="chart-container"><canvas id="c8Chart"></canvas></div>
+          <div class="results-box">
+            <div class="result-item"><span class="res-label">Expression</span><span id="c8ResultExpr" class="res-val-str">—</span></div>
+            <div class="result-item"><span class="res-label">Probability</span><span id="c8ResultValue" class="res-val-num">—</span></div>
+          </div>
+          <div id="c8Info" class="info-banner"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="c9-panel" class="tab-panel hidden">
+      <div class="grid-2col">
+        <div class="card control-panel">
+          <h2>Data Ingestion</h2>
+          <div id="c9UploadArea" class="upload-zone">
+            <div class="upload-icon">⚡</div>
+            <p>Drag & Drop your CSV file here or <span class="highlight">Browse</span></p>
+            <span id="upload-filename" class="file-name-hint">No file selected</span>
+            <input type="file" id="csvFileInput" accept=".csv" style="display:none;" />
+          </div>
+          
+          <div class="or-divider"><span>OR PASTE RAW DATA</span></div>
+          <textarea id="pasteData" placeholder="Enter numbers separated by spaces, commas or newlines..."></textarea>
+          <button id="loadDataBtn" class="action-btn">Load Empirical Dataset</button>
+
+          <div id="c9Outputs" class="hidden" style="margin-top: 24px;">
+            <h2>Distribution Fitting</h2>
+            <div class="select-wrapper">
+              <select id="fitDistSelect">
+                <option value="uniform">Uniform Distribution</option>
+                <option value="triangular">Triangular Distribution</option>
+                <option value="linear">Linear Distribution</option>
+                <option value="piecewise">Piecewise Uniform</option>
+                <option value="normal">Normal (Gaussian)</option>
+              </select>
+            </div>
+            <button id="fitBtn" class="action-btn cyan-btn" style="margin-top:12px;">Fit Model Parameters</button>
+          </div>
+        </div>
+
+        <div class="card display-panel">
+          <div class="chart-container"><canvas id="c9Chart"></canvas></div>
+          <div class="stats-summary-grid">
+            <div class="stat-card"><span class="sl">Samples (n)</span><span id="stat-n" class="sv">—</span></div>
+            <div class="stat-card"><span class="sl">Mean (μ)</span><span id="stat-mean" class="sv">—</span></div>
+            <div class="stat-card"><span class="sl">Std Dev (σ)</span><span id="stat-sd" class="sv">—</span></div>
+          </div>
+          <h2>Estimated Analytical Parameters</h2>
+          <div id="c9ParamDisplay" class="param-chips-wrap"></div>
+          <h2>Model Interpretation</h2>
+          <div id="c9Interpretation" class="info-banner">Upload data to display fitting insights.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-panel" class="tab-panel hidden">
+      <div class="ai-grid">
+        <div class="ai-card">
+          <div class="ai-card-icon">🤖</div>
+          <h3>AI Conversation Record</h3>
+          <p>Full transcripts tracking the design loop, mathematical integration, and neon styling.</p>
+          <a class="ai-link" href="https://claude.ai/share/problab-ui" target="_blank" rel="noopener">View Conversation →</a>
+        </div>
+        <div class="ai-card full">
+          <div class="ai-card-icon">📝</div>
+          <h3>How AI Was Used</h3>
+          <ul class="ai-how-list">
+            <li><strong>Architecture:</strong> Separating logic components natively.</li>
+            <li><strong>Math verification:</strong> Integrals validated over continuous domains.</li>
+            <li><strong>Parameter estimation:</strong> Instant MLE matching for structural data arrays.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>ProbLab — Continuous Probability Modeling Studio</span>
+      <span>Built with Chart.js · PapaParse · Vanilla JS</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
